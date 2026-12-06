@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Alpha Execution · 交易后台观测</title>
+  <link rel="stylesheet" href="/production.css">
+  <script type="module" src="/production.mjs"></script>
+</head>
+<body>
+  <header><strong>ALPHA EXECUTION <span>OPENAI SPOT</span></strong><span class="lock">等待运行回执</span></header>
+  <main>
+    <section class="hero">
+      <p id="source" class="eyebrow">正在连接交易后台</p>
+      <h1>OpenAI 盘前库存套利</h1>
+      <p id="service">正在读取本机运行状态</p>
+      <p id="timestamp" class="muted">—</p>
+    </section>
+    <section aria-label="行情连接"><h2>交易所行情</h2><div id="markets" class="tiles"></div></section>
+    <section aria-label="套利机会"><h2>双向机会 <small>历史费率估算 · 只读</small></h2><div id="opportunities" class="tiles"></div></section>
+    <section aria-label="资金与风险"><h2>资金与风险</h2><dl id="ledger" class="metrics"></dl></section>
+    <details><summary>两地账户和余额</summary><dl id="accounts" class="metrics"></dl></details>
+    <details><summary>最近生产成交</summary><ol id="recent-fills"></ol></details>
+    <details><summary>策略规则和生产限额</summary><dl id="rules" class="metrics"></dl></details>
+  </main>
+</body>
+</html>

@@ -1,0 +1,114 @@
+{
+  "manifest": {
+    "schema_version": 1,
+    "strategy_id": "openai-inventory",
+    "strategy_version": "1.0.0",
+    "title": "OpenAI 跨所库存价差",
+    "exposure_class": "inventory_spread",
+    "execution_model": "paired_legs",
+    "run_mode": "continuous",
+    "required_market_data": [
+      "book",
+      "account",
+      "inventory",
+      "fee_schedule"
+    ],
+    "allowed_intents": [
+      "INVENTORY"
+    ],
+    "permissions": [
+      "propose_intents"
+    ],
+    "markets": [
+      {
+        "venue": "bitget",
+        "account": "sim-bitget",
+        "instrument": "OPENAI-BG/USDT",
+        "product": "SPOT"
+      },
+      {
+        "venue": "gate",
+        "account": "sim-gate",
+        "instrument": "OPENAI-GT/USDT",
+        "product": "SPOT"
+      }
+    ],
+    "dependencies": [],
+    "config_schema": {
+      "type": "object",
+      "properties": {
+        "max_qty": {
+          "type": "decimal",
+          "description": "每轮最多交换的模拟标的单位。",
+          "default": "1",
+          "minimum": "0.00000001",
+          "maximum": "2"
+        },
+        "min_net_bp": {
+          "type": "decimal",
+          "description": "考虑可成交深度和已知模拟费用后的净价差门槛。",
+          "default": "25",
+          "minimum": "0",
+          "maximum": "100000"
+        },
+        "fixture_comparable": {
+          "type": "boolean",
+          "default": true,
+          "description": "仅承认本机两组合成报价的模型可比性。真实产品条款待独立核验。"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "telemetry_schema": {
+      "type": "object",
+      "properties": {
+        "settled_rounds": {
+          "type": "decimal",
+          "description": "策略详情首要离线指标"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "risk_profile_ref": "offline-v1"
+  },
+  "signal_logic": {
+    "mode": "external",
+    "description": "外部 Agent 申报本轮信号的最多数量与扣费净价差线，由平台判断深度和两地库存。"
+  },
+  "risk": {
+    "max_budget_usdt": "2000",
+    "max_order_usdt": "200",
+    "leverage": "1",
+    "max_data_age_seconds": 5,
+    "requires_inventory": true,
+    "stale_action": "PAUSE",
+    "recovery_action": "RECONCILE"
+  },
+  "dashboard": {
+    "summary_metric": "settled_rounds",
+    "description": "指标使用离线账本已记录的状态和事实。"
+  },
+  "tests": [
+    {
+      "id": "defaults-accepted",
+      "case": "valid_config",
+      "input": {}
+    },
+    {
+      "id": "undeclared-live-denied",
+      "case": "invalid_config",
+      "input": {
+        "enable_live": true
+      }
+    }
+  ],
+  "documentation": {
+    "summary": "外部 Agent 申报本轮信号的最多数量与扣费净价差线，由平台判断深度和两地库存。",
+    "assumptions": "Bitget 与 Gate 使用独立模拟产品、账户、资金及库存。模型的价格可比条件仅适用于模拟场景。",
+    "limitations": "不自动划转、借币或假定产品条款相同。实际两地产品和交割权利仍需核验。",
+    "change_log": "1.0.0 首次提交离线验证。",
+    "stop_behavior": "停止新信号并核对在途状态。处置已有敞口需要明确的受限操作。"
+  }
+}

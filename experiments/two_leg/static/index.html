@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>双腿交易 · 离线工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳转至工作区</a>
+  <header class="shell-header">
+    <div class="shell-header-inner">
+      <a class="brand" href="#overview" aria-label="双腿交易计划总览">
+        <span class="brand-symbol" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none"><path d="M5 18.5 12.5 11 16.2 14.7 23 8M18.5 8H23v4.5M5 22h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>双腿交易 <small>执行工作台</small></span>
+      </a>
+      <nav class="shell-nav" aria-label="页面导航">
+        <a href="#overview" data-page="overview">计划总览</a>
+        <a href="#create" data-page="create">创建计划</a>
+        <a href="#detail" data-page="detail">计划详情</a>
+      </nav>
+      <span class="environment"><i aria-hidden="true"></i>离线模拟</span>
+    </div>
+  </header>
+  <main id="content" class="workspace" tabindex="-1">
+    <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+    <div id="app" aria-live="off"><p class="loading">正在加载本地计划…</p></div>
+  </main>
+  <footer class="shell-footer">
+    <div><span>双腿执行 B 线</span><span>本机模拟数据 · 执行额度按 USDT 计价</span></div>
+  </footer>
+  <dialog id="action-dialog" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>

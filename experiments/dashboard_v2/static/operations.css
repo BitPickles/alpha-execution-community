@@ -1,0 +1,100 @@
+.ops-heading,
+.ops-inline,
+.ops-filters {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ops-heading {
+  justify-content: space-between;
+  margin-block-end: 1.1rem;
+}
+
+.ops-heading h1 { margin: 0.22rem 0; }
+.ops-heading p { margin: 0.25rem 0; }
+.ops-inline, .ops-filters { margin-block: 0.6rem; }
+.ops-filters { align-items: end; }
+.ops-filters label { display: grid; gap: 0.25rem; }
+.ops-filters label :is(select, input) { max-width: 100%; }
+
+.ops-facts,
+.ops-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.8rem 1.1rem;
+  margin: 0.6rem 0;
+}
+
+.ops-facts > div,
+.ops-metrics > div { min-width: 0; overflow-wrap: anywhere; }
+.ops-facts dt, .ops-metrics dt, .ops-note { color: var(--muted, #a2b4ab); }
+.ops-facts dd, .ops-metrics dd { margin: 0.25rem 0 0; }
+.ops-metrics dd { font-variant-numeric: tabular-nums; font-weight: 650; font-size: 1.15rem; }
+.ops-metrics small { display: block; color: var(--muted, #a2b4ab); }
+
+.ops-disclosure {
+  border-block-start: 1px solid var(--line, #303a35);
+  padding: 0.55rem 0.12rem;
+}
+
+.ops-disclosure summary { cursor: pointer; }
+.ops-disclosure summary > span { display: inline-block; margin-inline-end: 0.7rem; }
+.ops-disclosure summary small { margin-inline-start: 0.45rem; }
+.ops-disclosure-body { margin-block: 0.6rem 0.25rem; }
+.ops-table-wrap { overflow: auto; }
+.ops-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ops-table :is(td, th) { text-align: start; padding: 0.52rem; border-bottom: 1px solid var(--line, #303a35); }
+.ops-table th { white-space: nowrap; }
+
+.ops-list,
+.ops-timeline,
+.ops-questions { padding-inline-start: 1.3rem; margin-block: 0.35rem; }
+.ops-list { list-style: none; padding-inline-start: 0; }
+.ops-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  gap: 0.45rem 1rem;
+  padding-block: 0.64rem;
+  border-block-end: 1px solid var(--line, #303a35);
+}
+
+.ops-list li > div { overflow-wrap: anywhere; }
+.ops-list li > div:last-child { text-align: end; }
+.ops-list small { display: block; color: var(--muted, #a2b4ab); }
+.ops-timeline li, .ops-questions li { padding-block: 0.36rem; overflow-wrap: anywhere; }
+.ops-timeline li > div { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; }
+.ops-timeline li > div > span { color: var(--muted, #a2b4ab); font-size: 0.8rem; }
+.ops-timeline p, .ops-questions p { margin: 0.22rem 0; }
+.ops-raw { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 22rem; overflow: auto; padding: 0.65rem; }
+
+@media (max-width: 480px) {
+  .ops-list li { grid-template-columns: minmax(0, 1fr); }
+  .ops-list li > div:last-child { text-align: start; }
+}
+.agent-access { max-width: 48rem; margin: 0 auto 0 0; }
+.agent-access .page-heading { margin: .8rem 0 1.25rem; }
+.agent-access [role=status]:empty { display: none; }
+.agent-access [role=status] { margin: .6rem 0; color: var(--accent); overflow-wrap: anywhere; }
+.agent-list { margin: 0 0 1.2rem; padding: 0; list-style: none; }
+.agent-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .85rem .1rem; border-bottom: 1px solid var(--border); }
+.agent-list li div { min-width: 0; overflow-wrap: anywhere; }
+.agent-list .actions { flex: 0 0 auto; white-space: nowrap; }
+.agent-list small { display: block; margin-top: .3rem; color: var(--muted); }
+.agent-empty { margin: 1rem 0; color: var(--muted); }
+.agent-create { padding: 1rem 0; border-block: 1px solid var(--border); }
+.agent-access summary { cursor: pointer; font-weight: 650; }
+.agent-create form { display: grid; justify-items: start; gap: .9rem; margin: 1rem 0 .2rem; }
+.agent-create form > label { display: grid; gap: .4rem; width: min(100%, 25rem); }
+.agent-create fieldset { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem 1.4rem;
+  border: 0; padding: 0; margin: 0; min-width: 0; }
+.agent-create legend { margin-bottom: .5rem; }
+.agent-create fieldset label { display: flex; gap: .45rem; align-items: center; }
+.agent-create input[type=checkbox] { min-height: auto; }
+.agent-config { margin-top: 1.2rem; padding: 1rem; border-left: 3px solid var(--accent); }
+.agent-config h2 { margin: 0; }
+.agent-config details { margin: .7rem 0; }
+.agent-config textarea { width: 100%; min-height: 11rem; margin-top: .5rem; resize: vertical; }
+@media (max-width: 420px) { .agent-create fieldset { grid-template-columns: 1fr; } }

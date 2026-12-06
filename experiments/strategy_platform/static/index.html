@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Alpha Execution · 量化交易工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/prototype.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <aside class="rail">
+    <a class="brand" href="#overview" aria-label="Alpha Execution 总览">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10"/><path d="M9 26l7-12 6 8 4-7 5 11M10 30h20"/></svg>
+      <span><strong>Alpha Execution</strong><small>量化交易工作台</small></span>
+    </a>
+    <div class="rail-label">工作台</div>
+    <nav id="navigation" aria-label="主导航"></nav>
+    <div class="rail-bottom"><span class="dot"></span><span>本机工作区<small>交易所连接已禁用</small></span></div>
+  </aside>
+  <div class="shell">
+    <header class="top">
+      <div class="crumb"><span>工作台</span><span aria-hidden="true">/</span><strong id="page-label">系统总览</strong></div>
+      <div id="top-state" class="top-state"><span class="badge amber"><i></i>离线模拟</span><span class="disabled-live">LIVE DISABLED</span></div>
+    </header>
+    <main id="main" tabindex="-1">
+      <p id="feedback" class="notice" role="status" aria-live="polite" hidden></p>
+      <div id="screen"><p class="loading">正在加载工作区…</p></div>
+    </main>
+    <footer class="footer"><span>ALPHA EXECUTION</span><span>离线验收工作台</span></footer>
+  </div>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form id="confirm-form" method="dialog">
+      <div class="eyebrow">模拟操作</div>
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-description" class="muted"></p>
+      <div id="confirm-fields"></div>
+      <label class="check"><input type="checkbox" name="confirm" required>我确认在本机模拟中执行</label>
+      <div class="actions"><button class="button quiet" type="button" data-cancel>返回</button><button class="button primary" type="submit" id="confirm-submit">确认</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

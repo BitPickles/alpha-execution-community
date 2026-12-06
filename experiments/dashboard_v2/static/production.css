@@ -1,0 +1,23 @@
+:root{color-scheme:dark;background:#0e1215;color:#eaf0ed;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body{margin:0}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 5vw;border-bottom:1px solid #28342e}
+header strong{letter-spacing:.12em}
+header strong span{color:#8b9c96;font-size:.7rem;margin-left:.6rem}
+.lock{color:#f7bd72;font-size:.82rem;white-space:nowrap}
+main{width:min(1320px,90vw);margin:2.5rem auto 4rem}
+.hero h1{font-size:clamp(2rem,5vw,4.4rem);margin:.3rem 0;letter-spacing:-.04em}
+.eyebrow{color:#65dfaa;letter-spacing:.12em;font-size:.78rem}
+.muted,small,dt{color:#a6b4af}
+section,details{border-bottom:1px solid #28342e;padding:.8rem 0 1.3rem}
+h2{font-size:1.12rem;margin:.4rem 0 .9rem}
+small{font-size:.76rem;font-weight:400;margin-left:.5rem}
+.tiles,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 2rem}
+article,.metrics div{border-top:1px solid #293730;padding:.65rem .1rem}
+article h3{margin:0 0 .45rem;color:#65dfaa;font-size:1rem}
+article p{margin:.24rem 0;overflow-wrap:anywhere}
+dt{font-size:.83rem;margin-bottom:.28rem}
+dd{margin:0;overflow-wrap:anywhere}
+summary{cursor:pointer;padding:.35rem 0;font-weight:650}
+li{margin:.35rem 0;overflow-wrap:anywhere}
+@media(max-width:620px){main{width:92vw;margin-top:1.5rem}.tiles,.metrics{grid-template-columns:1fr}header strong span{display:block;margin-left:0}header{padding:1rem 4vw}}

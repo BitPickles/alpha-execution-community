@@ -1,0 +1,120 @@
+{
+  "manifest": {
+    "schema_version": 1,
+    "strategy_id": "managed-inventory",
+    "strategy_version": "1.0.0",
+    "title": "定时检查库存净价差",
+    "exposure_class": "inventory_spread",
+    "execution_model": "paired_legs",
+    "run_mode": "continuous",
+    "required_market_data": [
+      "book",
+      "account",
+      "inventory",
+      "fee_schedule"
+    ],
+    "allowed_intents": [
+      "INVENTORY"
+    ],
+    "permissions": [
+      "propose_intents"
+    ],
+    "markets": [
+      {
+        "venue": "bitget",
+        "account": "sim-bitget",
+        "instrument": "OPENAI-BG/USDT",
+        "product": "SPOT"
+      },
+      {
+        "venue": "gate",
+        "account": "sim-gate",
+        "instrument": "OPENAI-GT/USDT",
+        "product": "SPOT"
+      }
+    ],
+    "dependencies": [],
+    "config_schema": {
+      "type": "object",
+      "properties": {
+        "max_qty": {
+          "type": "decimal",
+          "description": "每轮最多交换的模拟标的单位。",
+          "minimum": "0.00000001",
+          "maximum": "2"
+        },
+        "min_net_bp": {
+          "type": "decimal",
+          "description": "考虑可成交深度和已知模拟费用后的净价差门槛。",
+          "minimum": "0",
+          "maximum": "100000"
+        },
+        "fixture_comparable": {
+          "type": "boolean",
+          "default": true,
+          "description": "仅承认本机两组合成报价的模型可比性。真实产品条款待独立核验。"
+        }
+      },
+      "required": [
+        "max_qty",
+        "min_net_bp"
+      ],
+      "additionalProperties": false
+    },
+    "telemetry_schema": {
+      "type": "object",
+      "properties": {
+        "settled_rounds": {
+          "type": "decimal",
+          "description": "策略详情首要离线指标"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "risk_profile_ref": "offline-v1"
+  },
+  "signal_logic": {
+    "mode": "managed_inventory",
+    "description": "本机模拟后台按固定间隔检查两地库存、扣费后价差和深度。只有配平并核对两腿实际成交才计一轮。",
+    "interval_seconds": 60,
+    "max_rounds": 2
+  },
+  "risk": {
+    "max_budget_usdt": "2000",
+    "max_order_usdt": "200",
+    "leverage": "1",
+    "max_data_age_seconds": 5,
+    "requires_inventory": true,
+    "stale_action": "PAUSE",
+    "recovery_action": "RECONCILE"
+  },
+  "dashboard": {
+    "summary_metric": "settled_rounds",
+    "description": "指标使用离线账本已记录的状态和事实。"
+  },
+  "tests": [
+    {
+      "id": "explicit-parameters-accepted",
+      "case": "valid_config",
+      "input": {
+        "max_qty": "1",
+        "min_net_bp": "25"
+      }
+    },
+    {
+      "id": "undeclared-live-denied",
+      "case": "invalid_config",
+      "input": {
+        "enable_live": true
+      }
+    }
+  ],
+  "documentation": {
+    "summary": "本机模拟后台按固定间隔检查两地库存、扣费后价差和深度。只有配平并核对两腿实际成交才计一轮。",
+    "assumptions": "Bitget 与 Gate 使用独立模拟产品、账户、资金及库存。模型的价格可比条件仅适用于模拟场景。",
+    "limitations": "不自动划转、借币或假定产品条款相同。实际两地产品和交割权利仍需核验。",
+    "change_log": "1.0.0 加入本机模拟定时检查。",
+    "stop_behavior": "暂停或停止后先核对原单并配平已成交的首腿。达到固定轮数后停止检查，已换仓的库存保留，可主动恢复原库存分布。"
+  }
+}

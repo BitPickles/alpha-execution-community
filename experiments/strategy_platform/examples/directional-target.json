@@ -1,0 +1,93 @@
+{
+  "manifest": {
+    "schema_version": 1,
+    "strategy_id": "directional-target",
+    "strategy_version": "1.0.0",
+    "title": "主动目标仓位",
+    "exposure_class": "directional",
+    "execution_model": "target_position",
+    "run_mode": "one_shot",
+    "required_market_data": [
+      "book",
+      "account",
+      "position"
+    ],
+    "allowed_intents": [
+      "TARGET"
+    ],
+    "permissions": [
+      "propose_intents"
+    ],
+    "markets": [
+      {
+        "venue": "synthetic",
+        "account": "sim-directional",
+        "instrument": "BTC/USDT",
+        "product": "PERP"
+      }
+    ],
+    "dependencies": [],
+    "config_schema": {
+      "type": "object",
+      "properties": {
+        "allow_reverse": {
+          "type": "boolean",
+          "description": "允许普通信号在原仓归零后进入相反方向，仍须逐条确认。",
+          "default": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "telemetry_schema": {
+      "type": "object",
+      "properties": {
+        "target_qty": {
+          "type": "decimal",
+          "description": "策略详情首要离线指标"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "risk_profile_ref": "offline-v1"
+  },
+  "signal_logic": {
+    "mode": "external",
+    "description": "外部 Agent 按研究信号提交目标净仓、限价及信号时限，平台核对差额并决定派发。"
+  },
+  "risk": {
+    "max_budget_usdt": "2000",
+    "max_order_usdt": "200",
+    "leverage": "1",
+    "max_data_age_seconds": 5,
+    "requires_inventory": false,
+    "stale_action": "PAUSE",
+    "recovery_action": "RECONCILE"
+  },
+  "dashboard": {
+    "summary_metric": "target_qty",
+    "description": "指标使用离线账本已记录的状态和事实。"
+  },
+  "tests": [
+    {
+      "id": "defaults-accepted",
+      "case": "valid_config",
+      "input": {}
+    },
+    {
+      "id": "undeclared-live-denied",
+      "case": "invalid_config",
+      "input": {
+        "enable_live": true
+      }
+    }
+  ],
+  "documentation": {
+    "summary": "外部 Agent 按研究信号提交目标净仓、限价及信号时限，平台核对差额并决定派发。",
+    "assumptions": "盘口、账户及合约乘数均为固定的合成场景，目标可使用标的数量、USDT 名义或权益权重。",
+    "limitations": "仅本机原生撮合。反转由实例风险参数和每条普通信号分别允许。",
+    "change_log": "1.0.0 首次提交离线验证。",
+    "stop_behavior": "停止新信号并核对在途状态。处置已有敞口需要明确的受限操作。"
+  }
+}

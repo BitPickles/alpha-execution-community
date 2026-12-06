@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>服务健康观察</title>
+<link rel="stylesheet" href="/watch.css">
+</head>
+<body>
+<main>
+<header><h1>服务健康观察</h1></header>
+<form id="auth"><label>健康观察访问令牌 <input type="password" name="token" autocomplete="off" required></label><button>查看状态</button></form>
+<div id="status" role="status" aria-live="polite"></div>
+<section id="view"></section>
+</main>
+<script type="module" src="/watch.mjs"></script>
+</body>
+</html>

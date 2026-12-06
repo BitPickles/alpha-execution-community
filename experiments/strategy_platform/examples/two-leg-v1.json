@@ -1,0 +1,137 @@
+{
+  "manifest": {
+    "schema_version": 1,
+    "strategy_id": "two-leg-v1",
+    "strategy_version": "1.0.0",
+    "title": "双腿价差与资金费",
+    "exposure_class": "market_neutral",
+    "execution_model": "paired_legs",
+    "run_mode": "one_shot",
+    "required_market_data": [
+      "book",
+      "account",
+      "funding",
+      "position"
+    ],
+    "allowed_intents": [
+      "PAIRED"
+    ],
+    "permissions": [
+      "propose_intents"
+    ],
+    "markets": [
+      {
+        "venue": "binance",
+        "account": "sim-a",
+        "instrument": "BTC/USDT",
+        "product": "SPOT"
+      },
+      {
+        "venue": "bitget",
+        "account": "sim-b",
+        "instrument": "BTC/USDT",
+        "product": "PERP"
+      }
+    ],
+    "dependencies": [],
+    "config_schema": {
+      "type": "object",
+      "properties": {
+        "target_usdt": {
+          "type": "decimal",
+          "description": "模拟单边实际配平目标，受实例资金预算约束。",
+          "default": "50",
+          "minimum": "0.01",
+          "maximum": "500"
+        },
+        "tranche_usdt": {
+          "type": "decimal",
+          "description": "模拟每组最大成交金额。",
+          "default": "200",
+          "minimum": "0.01",
+          "maximum": "200"
+        },
+        "edge_bp": {
+          "type": "decimal",
+          "description": "示例开仓价差门槛。可填写独立的正、零或负 BP。",
+          "default": "100",
+          "minimum": "-9999.9999",
+          "maximum": "100000"
+        },
+        "floor_bp": {
+          "type": "decimal",
+          "description": "示例开仓配平底线，正式方案按其价差与标的单独确认。",
+          "default": "50",
+          "minimum": "-9999.9999",
+          "maximum": "100000"
+        },
+        "opening_rescue_limit_usdt": {
+          "type": "decimal",
+          "description": "离线开仓补救授权的上限，默认 0。实际使用仍需独立确认。",
+          "default": "0",
+          "minimum": "0",
+          "maximum": "10"
+        },
+        "closing_rescue_limit_usdt": {
+          "type": "decimal",
+          "description": "离线平仓补救授权的上限，默认 0，不继承开仓额度。",
+          "default": "0",
+          "minimum": "0",
+          "maximum": "10"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "telemetry_schema": {
+      "type": "object",
+      "properties": {
+        "paired_qty": {
+          "type": "decimal",
+          "description": "策略详情首要离线指标"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "risk_profile_ref": "offline-v1"
+  },
+  "signal_logic": {
+    "mode": "external",
+    "description": "外部 Agent 提交两腿开仓计划。原双腿执行器按实际成交量计算待配平敞口。"
+  },
+  "risk": {
+    "max_budget_usdt": "2000",
+    "max_order_usdt": "200",
+    "leverage": "1",
+    "max_data_age_seconds": 5,
+    "requires_inventory": false,
+    "stale_action": "PAUSE",
+    "recovery_action": "RECONCILE"
+  },
+  "dashboard": {
+    "summary_metric": "paired_qty",
+    "description": "指标使用离线账本已记录的状态和事实。"
+  },
+  "tests": [
+    {
+      "id": "defaults-accepted",
+      "case": "valid_config",
+      "input": {}
+    },
+    {
+      "id": "undeclared-live-denied",
+      "case": "invalid_config",
+      "input": {
+        "enable_live": true
+      }
+    }
+  ],
+  "documentation": {
+    "summary": "外部 Agent 提交两腿开仓计划。原双腿执行器按实际成交量计算待配平敞口。",
+    "assumptions": "复用原双腿签名 BP、每组 200 USDT 上限、最低配平线和开平仓分别授权。",
+    "limitations": "仅支持已配置的模拟市场和严格串行。外部 Agent 不得启用补救授权。",
+    "change_log": "1.0.0 首次提交离线验证。",
+    "stop_behavior": "停止新信号并核对在途状态。处置已有敞口需要明确的受限操作。"
+  }
+}

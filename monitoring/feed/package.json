@@ -1,0 +1,8 @@
+{
+  "name": "alpha-execution-public-monitor-feed",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24 <25" },
+  "dependencies": { "ccxt": "4.5.85" }
+}

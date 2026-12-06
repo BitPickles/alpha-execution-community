@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Alpha Execution · 量化工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/strategies.css">
+  <link rel="stylesheet" href="/operations.css">
+  <link rel="stylesheet" href="/console.css">
+  <link rel="stylesheet" href="/presentation.css">
+  <link rel="stylesheet" href="/monitor.css">
+  <link rel="stylesheet" href="/workbench.css">
+  <link rel="stylesheet" href="/fill-timeline.css">
+  <link rel="stylesheet" href="/market.css">
+  <link rel="stylesheet" href="/account-center.css">
+  <link rel="stylesheet" href="/trade-terminal.css">
+  <link rel="stylesheet" href="/local-workbench.css">
+</head>
+<body data-local-workbench>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="sidebar console-header">
+    <div class="topbar">
+      <a class="brand" href="#overview" aria-label="Alpha Quant 工作台总览">
+        <span class="monitor-logo brand-logo" aria-hidden="true"></span>
+        <span class="brand-name"><strong>Alpha Quant</strong><span class="brand-version" data-page-version></span></span><span class="brand-divider" aria-hidden="true">/</span><span class="brand-mode">CONTROL</span>
+      </a>
+      <div class="console-nav">
+        <nav id="primary-nav" aria-label="主导航"></nav>
+        <button class="console-monitor" type="button" data-home-fullscreen hidden>
+          <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/></svg>
+          <span>全屏</span>
+        </button>
+      </div>
+      <div id="global-status" class="top-status" aria-label="全局安全状态"></div>
+    </div>
+    <span id="workbench-risk-announcement" class="local-sr-only" role="status" aria-atomic="true"></span>
+    <nav id="workbench-subnav" aria-label="功能导航" hidden></nav>
+  </header>
+  <div class="workspace">
+    <div id="local-risk-status" aria-live="polite" hidden></div>
+    <main id="main" class="page" tabindex="-1" aria-busy="true">
+      <section class="page-state" data-workspace-loading aria-label="加载状态">
+        <h1>正在打开工作台</h1><p>正在读取本机界面。</p>
+        <button type="button" data-retry-workspace-load hidden>重新打开</button>
+      </section>
+    </main>
+  </div>
+  <dialog id="strategy-drawer" class="drawer" aria-labelledby="strategy-drawer-title"></dialog>
+  <dialog id="m4-live-control" class="live-control" aria-labelledby="m4-live-title" aria-describedby="m4-live-status">
+    <form method="dialog">
+      <h2 id="m4-live-title">OpenAI 实盘控制</h2>
+      <p id="m4-live-status" role="status">正在读取实盘状态。</p>
+      <section class="live-control-operation" data-live-operation role="status" aria-atomic="true" hidden>
+        <div><strong data-operation-name></strong><span data-operation-phase></span></div>
+        <progress aria-hidden="true" hidden></progress>
+        <p data-operation-detail></p>
+      </section>
+      <a data-live-pair href="/#records" hidden>查看这组双腿订单</a>
+      <a data-bound-strategy hidden>打开此策略配置</a>
+      <section data-live-review hidden aria-label="持续授权范围"></section>
+      <details data-live-settings-panel hidden>
+        <summary>策略配置</summary>
+        <fieldset data-live-settings-fields></fieldset>
+        <p data-live-settings-state aria-live="polite"></p>
+        <button type="button" data-save-live-settings>保存策略配置</button>
+      </details>
+      <section data-live-balance hidden aria-label="余额对账差异"></section>
+      <figure class="live-hedge-quantities" data-hedge-quantities aria-label="本组两腿已确认成交量" hidden></figure>
+      <p id="m4-live-recovery" data-live-recovery hidden></p>
+      <p data-live-group-status role="status" hidden></p>
+      <p data-live-test-state role="status" hidden></p>
+      <p data-live-pause-detail hidden></p>
+      <details data-original-audit hidden>
+        <summary>原单只读核验</summary>
+        <button type="button" data-install-read-component hidden>安装只读核验组件</button>
+        <button type="button" data-read-original-now hidden>重新核验本组原单（只读）</button>
+        <p data-read-original-status role="status"></p>
+        <dl class="live-control-facts" data-read-original-facts></dl>
+        <dl class="live-control-facts" data-original-audit-facts></dl>
+      </details>
+      <section aria-labelledby="m4-start-checks-title">
+        <p id="m4-start-checks" role="status"></p>
+        <details data-live-checks>
+          <summary id="m4-start-checks-title">启动检查</summary>
+          <dl class="live-control-facts" data-start-checklist></dl>
+        </details>
+      </section>
+      <div class="live-control-actions">
+        <button type="submit" formnovalidate autofocus>关闭</button>
+        <button type="button" data-confirm-operation hidden>重试原请求</button>
+        <button type="button" data-operator="install" hidden>启用本机控制</button>
+        <button type="button" data-operator="update" hidden>更新交易后台</button>
+        <button type="button" data-operator="authorize" hidden>确认持续授权</button>
+        <button type="button" data-operator="pause" hidden>暂停策略</button>
+        <button type="button" data-operator="check-original" hidden>核对原单</button>
+        <button type="button" data-operator="take-over" hidden>接管本组</button>
+        <button type="button" data-operator="cancel-hedge" hidden>撤补腿挂单</button>
+        <button type="button" data-operator="recover" hidden>提交限价配平</button>
+        <button type="button" data-operator="resume-hedge" aria-describedby="m4-live-recovery" hidden>继续本组配平</button>
+        <button type="button" data-operator="accept-balance" hidden>核对流水并记账</button>
+        <button type="button" data-operator="test-strategy" aria-describedby="m4-start-checks" hidden>实盘试跑一轮</button>
+        <button type="button" data-operator="continue" aria-describedby="m4-start-checks" disabled>启动交易</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="critical-warning" class="critical-warning" role="alertdialog"
+      aria-labelledby="critical-warning-title" aria-describedby="critical-warning-message">
+    <div class="warning-header">
+      <div class="warning-emblem" aria-hidden="true"></div>
+      <h2 id="critical-warning-title" lang="en">WARNING</h2>
+      <span data-warning-source></span>
+    </div>
+    <p id="critical-warning-message" class="warning-message"></p>
+    <div class="warning-actions">
+      <button type="button" data-warning-dismiss autofocus>稍后</button>
+      <button type="button" data-warning-view>查看详情</button>
+    </div>
+  </dialog>
+  <aside id="strategy-activities" aria-label="当前操作" hidden></aside>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript>请使用支持 JavaScript 的本机浏览器查看离线原型。</noscript>
+  <script async src="/workspace-loading.mjs"></script>
+  <script type="module" data-workspace-entry src="/app.mjs"></script>
+</body>
+</html>
