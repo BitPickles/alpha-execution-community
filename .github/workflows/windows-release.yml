@@ -18,7 +18,8 @@ jobs:
           python-version: '3.12'
           architecture: x64
       - name: Build and verify the Windows package
-        run: python -X utf8 -m scripts.build_community --output dist
+        shell: pwsh
+        run: ./scripts/ci_windows_release.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: alpha-execution-community-win-x64
