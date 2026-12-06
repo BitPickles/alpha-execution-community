@@ -301,10 +301,27 @@ def _check_curl_signature(curl):
     shell = system / 'WindowsPowerShell/v1.0'
     env = {k: os.environ[k] for k in ('SystemRoot', 'TEMP', 'TMP', 'USERPROFILE') if k in os.environ}
     env.update(PATH=str(system), PSModulePath=str(shell / 'Modules'), ALPHA_CURL_FILE=str(curl))
-    subprocess.run([str(shell / 'powershell.exe'), '-NoProfile', '-NonInteractive', '-Command',
-                    "$s=Get-AuthenticodeSignature -LiteralPath $env:ALPHA_CURL_FILE;"
-                    "if($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notmatch 'CN=Microsoft Windows,'){exit 1}"],
-                   check=True, timeout=60, env=env)
+    def microsoft_signed(path):
+        checked = subprocess.run([str(shell / 'powershell.exe'), '-NoProfile', '-NonInteractive', '-Command',
+            "$s=Get-AuthenticodeSignature -LiteralPath $env:ALPHA_CURL_FILE;"
+            "if($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notmatch '^CN=Microsoft Windows,'){exit 1}"],
+            timeout=60, env={**env, 'ALPHA_CURL_FILE': str(path)})
+        return checked.returncode == 0
+
+    if file_hash(curl) != CURL_SHA:
+        raise ValueError('Windows HTTPS 组件与锁定版本不符。')
+    if microsoft_signed(curl):
+        return
+    # Windows ships this binary with a detached Microsoft catalog. A different
+    # Windows build may not have the matching catalog in its local trust store.
+    catalog = ROOT/'vendor/windows-https/curl.cat'
+    if file_hash(catalog) != 'df813fab63163e57a9a796d792c9063309377a77c4a71900712e6f2eabbac9b8' or not microsoft_signed(catalog):
+        raise ValueError('无法核实 HTTPS 组件的 Microsoft 签名目录。')
+    kits = Path(os.environ['ProgramFiles(x86)'])/'Windows Kits/10/bin'
+    candidates = sorted(kits.glob('10.*/x64/signtool.exe'), reverse=True)
+    if not candidates:
+        raise RuntimeError('本机构建需要 Windows SDK 的 x64 SignTool 来验证签名目录。')
+    subprocess.run([str(candidates[0]), 'verify', '/pa', '/c', str(catalog), str(curl)], check=True, timeout=60)
 
 
 def _reuse_components(inputs, dest):
