@@ -213,13 +213,14 @@ def _parallel_counts(command, names, started, progress):
     counts = {}
     priority = [name for name in LONG_CAPTURES if name in names]
     order = iter(priority + [name for name in names if name not in priority])
+    parallelism = 1 if os.environ.get('ALPHA_CAPTURE_SERIAL') == '1' else 2
     if progress:
-        progress(f'正在验收 {len(names)} 组，每次最多同时运行 2 组。')
-    with ThreadPoolExecutor(max_workers=2) as workers:
+        progress(f'正在验收 {len(names)} 组，每次最多同时运行 {parallelism} 组。')
+    with ThreadPoolExecutor(max_workers=parallelism) as workers:
         pending = {}
         announced = started
         while True:
-            for name in islice(order, 2 - len(pending)):
+            for name in islice(order, parallelism - len(pending)):
                 pending[workers.submit(_capture_group, command, name, started + CAPTURE_TIMEOUT)] = name
             if not pending:
                 break

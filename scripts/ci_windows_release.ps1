@@ -14,6 +14,7 @@ if ($WorkerRoot) {
         $env:TEMP = New-Item -ItemType Directory -Path (Join-Path $WorkerRoot 'temp')
         $env:TMP = $env:TEMP
         $env:PYTHONUTF8 = '1'
+        $env:ALPHA_CAPTURE_SERIAL = '1'
         $env:Path = "$(Split-Path $GitExe);$(Split-Path $PythonExe);$env:Path"
         $checkout = New-Item -ItemType Directory -Path (Join-Path $WorkerRoot 'src')
         Set-Location -LiteralPath $checkout.FullName
@@ -27,6 +28,12 @@ if ($WorkerRoot) {
         if ($LASTEXITCODE) { throw 'Could not check out the release commit.' }
         & $PythonExe -X utf8 -m scripts.build_community --output (Join-Path $WorkerRoot 'dist')
         if ($LASTEXITCODE) { throw "Build failed with exit code $LASTEXITCODE." }
+        $download = Join-Path $WorkerRoot 'download'
+        $archive = Get-Item -LiteralPath (Join-Path $WorkerRoot 'dist/alpha-execution-community-1.3.19-win-x64.zip')
+        [IO.Compression.ZipFile]::ExtractToDirectory($archive.FullName, $download)
+        $launcher = Join-Path $download '打开工作台.cmd'
+        & $launcher '--check-bundle'
+        if ($LASTEXITCODE) { throw "The downloaded launcher failed verification with exit code $LASTEXITCODE." }
         exit 0
     } catch {
         Write-Output $_.Exception.Message

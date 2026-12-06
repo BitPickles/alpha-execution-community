@@ -224,7 +224,7 @@ class RemainderRecoveryTests(unittest.TestCase):
                 self.assertEqual(scene.world.count_writes(),3)
                 self.assertEqual(set(looked_up),{'1003'})
 
-    def test_price_and_revoked_selected_key_each_stop_writes_before_transport(self):
+    def test_expired_consent_and_price_each_stop_writes_before_transport(self):
         with partial_pair(self.case) as (scene,_):
             service = scene.service
             terms = recovery_plan(service)
@@ -244,13 +244,19 @@ class RemainderRecoveryTests(unittest.TestCase):
             self.assertEqual(accepted[0],202,accepted)
             self.assertEqual(self.finish(service,request)['reason'],'PRODUCTION_RECOVERY_BUY_DEPTH_INSUFFICIENT')
             self.assertEqual(scene.world.count_writes(),2)
-            scene.market.low_edge = None
+    def test_key_revoked_after_consent_stops_recovery_before_transport(self):
+        with partial_pair(self.case) as (scene,_):
+            service = scene.service
+            request = self.request(recovery_plan(service))
             leg = next(row for row in scene.spec['legs'] if row['venue']=='gate')
-            scene.book.center.change_credential(native.accounts.OWNER,leg['accountId'],leg['credentialId'],'disable',{})
-            new = self.request(terms)
-            accepted = self.submit_when_idle(service,new)
-            self.assertEqual(accepted[0],202,accepted)
-            self.assertEqual(self.finish(service,new)['reason'],'WORKSPACE_CREDENTIAL_SIGNING_REQUIRED')
+            recover = service.engine._operator_recover
+            def revoke_before_dispatch(job):
+                scene.book.center.change_credential(native.accounts.OWNER,leg['accountId'],leg['credentialId'],'disable',{})
+                return recover(job)
+            with patch.object(service.engine,'_operator_recover',side_effect=revoke_before_dispatch):
+                accepted = self.submit_when_idle(service,request)
+                self.assertEqual(accepted[0],202,accepted)
+                self.assertEqual(self.finish(service,request)['reason'],'WORKSPACE_CREDENTIAL_SIGNING_REQUIRED')
             self.assertEqual(scene.world.count_writes(),2)
 
     def test_terminal_unfilled_remainder_consumes_the_only_additional_attempt(self):
