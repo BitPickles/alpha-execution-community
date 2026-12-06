@@ -41,7 +41,6 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hoste
 }
 $root = New-Item -ItemType Directory -Path (Join-Path $env:SystemDrive 'aebuild')
 $userName = 'ReleaseWorker'
-$taskName = 'CommunityWindowsBuild'
 $random = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)) + 'aA1!'
 $worker = New-LocalUser -Name $userName -Password (ConvertTo-SecureString $random -AsPlainText -Force)
 $usersGroup = Get-LocalGroup -SID 'S-1-5-32-545'
@@ -56,10 +55,10 @@ $git = (Get-Command git.exe).Source
 if ($LASTEXITCODE) { throw 'Could not export the release commit.' }
 Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $root 'worker.ps1')
 $arguments = '-NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{0}\worker.ps1" -WorkerRoot "{0}" -PythonExe "{1}" -GitExe "{2}"' -f $root,$python,$git
-$action = New-ScheduledTaskAction -Execute (Get-Command pwsh.exe).Source -Argument $arguments -WorkingDirectory $root
-$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 65)
-Register-ScheduledTask -TaskName $taskName -Action $action -Settings $settings -User "$env:COMPUTERNAME\$userName" -Password $random -RunLevel Limited | Out-Null
-Start-ScheduledTask -TaskName $taskName
+$shell = (Get-Command pwsh.exe).Source
+$credential = [PSCredential]::new("$env:COMPUTERNAME\$userName", (ConvertTo-SecureString $random -AsPlainText -Force))
+Start-Service seclogon
+$job = Start-Process -FilePath $shell -ArgumentList $arguments -WorkingDirectory $root -Credential $credential -LoadUserProfile -PassThru -WindowStyle Hidden
 $log = Join-Path $root 'build.log'
 $lines = 0
 do {
@@ -69,8 +68,8 @@ do {
         $content | Select-Object -Skip $lines | Write-Output
         $lines = $content.Count
     }
-    $state = (Get-ScheduledTask -TaskName $taskName).State
-} while ($state -in 'Running','Queued')
-$result = (Get-ScheduledTaskInfo -TaskName $taskName).LastTaskResult
+    $job.Refresh()
+} while (!$job.HasExited)
+$result = $job.ExitCode
 if ($result -ne 0) { throw "Ordinary-user release build returned $result." }
 Copy-Item -LiteralPath (Join-Path $root 'dist') -Destination (Join-Path $env:GITHUB_WORKSPACE 'dist') -Recurse
