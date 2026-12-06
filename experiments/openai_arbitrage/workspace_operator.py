@@ -29,8 +29,9 @@ class WorkspaceOperator:
         op, execution = self.operator, self.execution
         # An owner can follow a previous control while the command worker is running.
         # This receipt uses a single integrity-checked snapshot and changes no operator state.
-        control_receipt = row.keys()=={'action','id'} and row['action']=='paired-control-receipt'
-        if not control_receipt and not op.lock.acquire(timeout=.5):
+        snapshot_receipt = row.keys()=={'action','id'} and row['action'] in (
+            'paired-control-receipt', 'workspace-receipt', 'paired-receipt')
+        if not snapshot_receipt and not op.lock.acquire(timeout=.5):
             return 409, {'status':'BLOCKED','reason':'ACTION_IN_PROGRESS'}
         try:
             action = row.get('action')
@@ -129,7 +130,7 @@ class WorkspaceOperator:
             reason = str(error)
             return 409, {'status':'BLOCKED','reason':reason if re.fullmatch('[A-Z][A-Z_0-9]{1,90}',reason) else 'WORKSPACE_SPEC_INVALID'}
         finally:
-            if not control_receipt:
+            if not snapshot_receipt:
                 op.lock.release()
 
     @staticmethod

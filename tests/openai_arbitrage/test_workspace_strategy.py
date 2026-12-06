@@ -1,4 +1,5 @@
 """New selected accounts, a fresh protected worker journal, genuine operator decisions, captured exchange I/O."""
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager, nullcontext
 from copy import deepcopy
 import json
@@ -138,6 +139,16 @@ class WorkspaceStrategyTests(unittest.TestCase):
             for value in [*s.book.keys['bitget'].values(),*s.book.keys['gate'].values()]:
                 self.assertNotIn(value, public)
             self.assertEqual(s.exchange.count_writes(),2)
+
+    def test_recorded_receipt_is_readable_while_an_operator_command_holds_the_lock(self):
+        with self.scenario() as scene, ThreadPoolExecutor(1) as reader:
+            identifier = token_hex(16)
+            review = scene.driver.inspect(scene.spec)
+            pending = scene.driver.confirm(scene.spec, identifier, review['scopeToken'])
+            with scene.engine.operator.lock:
+                receipt = reader.submit(scene.driver.lookup, identifier).result(timeout=5)
+            self.assertEqual(receipt, pending)
+            self.assertEqual(scene.exchange.count_writes(), 0)
 
     def test_receipt_with_correct_nonce_but_another_strategy_or_revision_is_never_active(self):
         with self.scenario() as s:

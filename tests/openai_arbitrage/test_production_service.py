@@ -1026,6 +1026,21 @@ class ContinuousServiceTests(unittest.TestCase):
         error.account_snapshot = True
         return error
 
+    def test_startup_retry_after_seeding_keeps_the_original_opening_source(self):
+        with TemporaryDirectory() as directory:
+            world, market = CapturedExchange(), CapturedMarkets()
+            store, engine = self._runtime(Path(directory)/'native.sqlite3', world, market, initialize=True)
+            with closing(store), closing(engine):
+                with patch.object(engine, '_refresh_native', side_effect=RuntimeError('simulated interruption')):
+                    with self.assertRaisesRegex(RuntimeError, 'simulated interruption'):
+                        engine.startup()
+                opening = store.load()['openai:opening']
+                engine.startup()
+                self.assertTrue(engine.startup_complete)
+                self.assertEqual(engine.native_startup, 'SEEDED_FROM_SIGNED_GET')
+                self.assertEqual(store.load()['openai:opening'], opening)
+                self.assertEqual(world.count_writes(), 0)
+
     def test_account_timeout_during_initial_startup_recovers_without_a_halt(self):
         with TemporaryDirectory() as directory:
             world,market = CapturedExchange(),CapturedMarkets()

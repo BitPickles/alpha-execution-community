@@ -422,7 +422,9 @@ class ProductionExecution:
             recovered_ids = {v:r['account_id'] for v,r in seed['opening'].items()}
             require(not self.ids or self.ids==recovered_ids, 'PRODUCTION_NATIVE_ACCOUNT_CHANGED')
             self.ids = recovered_ids
-            self.native_startup = 'RESTORED_NATIVE_LEDGER'
+            # A retry may read the opening this engine wrote before a later check failed.
+            if self.native_startup is None:
+                self.native_startup = 'RESTORED_NATIVE_LEDGER'
         if self.authority is not None and not self.authority.live and not self.authority.grant['accounts']:
             self.authority.bind_observed_accounts(self.ids)
         self._refresh_native()

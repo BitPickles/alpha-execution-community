@@ -1,6 +1,7 @@
 """Build and test a Windows x64 release from the checked-out commit."""
 from argparse import ArgumentParser
 from hashlib import file_digest
+import json
 import os
 from pathlib import Path
 import shutil
@@ -54,6 +55,8 @@ def main():
         subprocess.run([*pip, '--require-hashes', '--find-links', str(wheels), '--dest', str(wheels),
                         '-r', str(lock)], check=True)
         package = stage(ROOT, revision, inputs, directory/'releases', cache=directory/'npm', offline=False)
+        captures = json.loads((package/'workspace-operator/technical.json').read_bytes())['captures']
+        print(f'Windows release checks passed: {len(captures)} groups, {sum(captures.values())} tests.', flush=True)
         archive(package, output/'alpha-execution-community-1.3.19-win-x64.zip')
 
 
